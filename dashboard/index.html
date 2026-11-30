@@ -5,6 +5,24 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="robots" content="noindex, nofollow, noarchive" />
     <meta name="referrer" content="no-referrer" />
+    <!--
+      The dashboard never shows inside another site's frame (security review
+      30 Nov 2026, N3): GitHub Pages can't send X-Frame-Options or
+      frame-ancestors, so the page starts hidden and only shows itself when it
+      is the top window. A frame that blocks scripts leaves it hidden too.
+    -->
+    <style id="frame-guard">html { display: none !important; }</style>
+    <script>
+      if (window.top === window.self) {
+        document.getElementById("frame-guard").remove();
+      } else {
+        try {
+          window.top.location.replace(window.self.location.href);
+        } catch {
+          /* The frame may not navigate its parent; the page stays hidden. */
+        }
+      }
+    </script>
     <title>Orbi Pulse</title>
     <link rel="icon" href="../favicon.png" type="image/png" />
     <style>
@@ -1404,6 +1422,8 @@
 
     <script>
       (() => {
+        // Inside another site's frame the dashboard does nothing at all (N3).
+        if (window.top !== window.self) return;
         const ENDPOINT =
           "https://kgsysdwkclmquduxxifd.functions.eu-central-1.nhost.run/v1/NEW_dashboard-metrics";
         const REPORTS_ENDPOINT =
