@@ -829,8 +829,25 @@
         cursor: pointer;
       }
 
+      .ranges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .range {
+        padding: 4px 10px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--surface);
+        font-size: 0.8rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
       .tab[aria-selected="true"],
-      .filter[aria-pressed="true"] {
+      .filter[aria-pressed="true"],
+      .range[aria-pressed="true"] {
         border-color: var(--accent);
         background: var(--accent);
         color: var(--surface);
@@ -1302,8 +1319,16 @@
           <ul class="bars" id="website-pages"></ul>
         </article>
         <article class="panel">
-          <div class="panel-head"><h2>Website → app</h2></div>
-          <p class="panel-note">Last 30 days</p>
+          <div class="panel-head">
+            <h2 id="website-app-title">Website → app</h2>
+            <div class="ranges" id="website-ranges" role="group" aria-labelledby="website-app-title">
+              <button class="range" type="button" data-days="1" aria-pressed="false">Today</button>
+              <button class="range" type="button" data-days="7" aria-pressed="false">7 days</button>
+              <button class="range" type="button" data-days="14" aria-pressed="false">14 days</button>
+              <button class="range" type="button" data-days="30" aria-pressed="true">30 days</button>
+            </div>
+          </div>
+          <p class="panel-note" id="website-range-note">Last 30 days</p>
           <dl class="stats" id="website-stats"></dl>
           <div class="panel-head"><h2>Visitor devices</h2></div>
           <ul class="bars" id="website-devices"></ul>
@@ -1792,12 +1817,33 @@
           "/support/": "Support",
         };
         const WEBSITE_DEVICES = { ios: "iPhone & iPad", android: "Android", desktop: "Computer", other: "Other" };
+        // Sources left off the dashboard: "an" is Meta's Audience Network,
+        // whose ad placements bring visits that are not real interest.
+        const HIDDEN_SOURCES = new Set(["an"]);
+
+        function visibleSources(sources) {
+          const kept = [];
+          for (const item of sources || []) {
+            if (HIDDEN_SOURCES.has(item.key)) continue;
+            if (!Array.isArray(item.items)) {
+              kept.push(item);
+              continue;
+            }
+            const items = item.items.filter((entry) => !HIDDEN_SOURCES.has(entry.key));
+            const dropped = item.items.reduce((sum, entry) => sum + (HIDDEN_SOURCES.has(entry.key) ? entry.count : 0), 0);
+            const count = item.count - dropped;
+            if (count > 0) kept.push({ ...item, count, items });
+          }
+          return kept;
+        }
 
         function renderWebsite(website) {
           if (!website) {
             $("chart-website").replaceChildren(el("p", { class: "empty", text: "No website data yet" }));
             $("total-website").textContent = "";
             for (const id of ["website-sources", "website-pages", "website-devices"]) barList($(id), []);
+            lastWebsite = null;
+            $("website-ranges").hidden = true;
             stats($("website-stats"), []);
             return;
           }
@@ -1807,7 +1853,7 @@
             "visitors",
           );
           $("total-website").textContent = `${fmt(website.visits30d)} visits in 30 days`;
-          barList($("website-sources"), website.sources, {
+          barList($("website-sources"), visibleSources(website.sources), {
             labelFor: (item) => SOURCE_LABELS[item.key] || item.key,
             fullTitle: "Visitor sources",
           });
@@ -1817,16 +1863,62 @@
           barList($("website-devices"), website.devices, {
             labelFor: (item) => WEBSITE_DEVICES[item.key] || item.key,
           });
-          const clicks = website.clicks || {};
-          const storeTaps = (Number(clicks.app_store) || 0) + (Number(clicks.google_play) || 0);
+          lastWebsite = website;
+          renderWebsiteApp();
+        }
+
+        // The Website → app box shows the span picked above it, out of the
+        // days the metrics carry. The choice is kept on this device.
+        const RANGE_KEY = "orbi-pulse-website-range";
+        const RANGE_NOTES = { 1: "Today", 7: "Last 7 days", 14: "Last 14 days", 30: "Last 30 days" };
+        let lastWebsite = null;
+        let websiteRange = (() => {
+          try {
+            const saved = Number(localStorage.getItem(RANGE_KEY));
+            return RANGE_NOTES[saved] ? saved : 30;
+          } catch {
+            return 30;
+          }
+        })();
+
+        function renderWebsiteApp() {
+          const website = lastWebsite;
+          if (!website) return;
+          // Metrics from before the backend sent each day's clicks only have
+          // 30-day totals: show those and hide the picker.
+          const perDay = website.daily.length > 0 && website.daily.every((day) => day.clicks);
+          const range = perDay ? websiteRange : 30;
+          $("website-ranges").hidden = !perDay;
+          for (const button of $("website-ranges").querySelectorAll(".range")) {
+            button.setAttribute("aria-pressed", String(Number(button.dataset.days) === range));
+          }
+          $("website-range-note").textContent = RANGE_NOTES[range];
+          const days = website.daily.slice(-range);
+          const total = (read) => days.reduce((sum, day) => sum + (Number(read(day)) || 0), 0);
+          const clicks = perDay
+            ? {
+                app_store: total((day) => day.clicks.app_store),
+                google_play: total((day) => day.clicks.google_play),
+                orbi_web: total((day) => day.clicks.orbi_web),
+              }
+            : website.clicks || {};
           stats($("website-stats"), [
-            ["Visits this week", fmt(website.visits7d)],
-            ["Page views", fmt(website.views30d)],
+            ["Visits", fmt(total((day) => day.visitors))],
+            ["Page views", fmt(total((day) => day.views))],
             ["Tapped App Store", fmt(clicks.app_store || 0)],
             ["Tapped Google Play", fmt(clicks.google_play || 0)],
             ["Opened Orbi Web", fmt(clicks.orbi_web || 0)],
-            ["Visits that tapped a store", website.visits30d > 0 ? `${pct(storeTaps, website.visits30d)}%` : "–"],
           ]);
+        }
+
+        for (const button of document.querySelectorAll("#website-ranges .range")) {
+          button.addEventListener("click", () => {
+            websiteRange = Number(button.dataset.days);
+            try {
+              localStorage.setItem(RANGE_KEY, String(websiteRange));
+            } catch {}
+            renderWebsiteApp();
+          });
         }
 
         function render(data) {
@@ -2664,7 +2756,7 @@
             events: { total: 690, created30d: 118, upcoming: 74, members: 5210, comments30d: 960, phoneInvitesClaimed: 62, phoneInvitesPending: 40 },
             calls: { started: 420, completed: 336, minutes: 3180, averageMinutes: 9.5 },
             website: {
-              daily: daily.map((day, index) => ({ date: day.date, visitors: Math.round(45 + 30 * Math.sin(index / 2.5) + index), views: Math.round(110 + 60 * Math.sin(index / 2.5)) })),
+              daily: daily.map((day, index) => ({ date: day.date, visitors: Math.round(45 + 30 * Math.sin(index / 2.5) + index), views: Math.round(110 + 60 * Math.sin(index / 2.5)), clicks: { app_store: Math.round(10 + 6 * Math.sin(index / 3)), google_play: Math.round(5 + 3 * Math.cos(index / 2)), orbi_web: index % 2 } })),
               visits30d: 1920, visits7d: 498, views30d: 4310,
               sources: [{ key: "direct", count: 690 }, { key: "google", count: 610 }, { key: "instagram", count: 280 }, { key: "linkedin", count: 150 }, { key: "facebook", count: 90 }, { key: "Other", count: 100, items: [{ key: "ig", count: 38 }, { key: "fb", count: 22 }, { key: "reddit", count: 17 }, { key: "duckduckgo", count: 12 }, { key: "bing", count: 7 }, { key: "orbi web", count: 4 }] }],
               pages: [{ key: "/", count: 1700 }, { key: "/about/", count: 240 }, { key: "/support/", count: 120 }, { key: "/privacy/", count: 80 }, { key: "/about/da/", count: 40 }],
