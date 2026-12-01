@@ -1902,12 +1902,15 @@
                 orbi_web: total((day) => day.clicks.orbi_web),
               }
             : website.clicks || {};
+          const visits = total((day) => day.visitors);
+          const storeTaps = (Number(clicks.app_store) || 0) + (Number(clicks.google_play) || 0);
           stats($("website-stats"), [
-            ["Visits", fmt(total((day) => day.visitors))],
+            ["Visits", fmt(visits)],
             ["Page views", fmt(total((day) => day.views))],
             ["Tapped App Store", fmt(clicks.app_store || 0)],
             ["Tapped Google Play", fmt(clicks.google_play || 0)],
             ["Opened Orbi Web", fmt(clicks.orbi_web || 0)],
+            ["Visits that tapped a store", visits > 0 ? `${pct(storeTaps, visits)}%` : "–"],
           ]);
         }
 
