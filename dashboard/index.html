@@ -739,6 +739,22 @@
         color: inherit;
       }
 
+      /* New feedback: Orbi blue while any is unread, green at none. It opens
+         the Feedback tab. */
+      .support-unread.unread {
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      a.support-unread {
+        text-decoration: none;
+        transition: box-shadow 0.15s ease;
+      }
+
+      a.support-unread:hover {
+        box-shadow: inset 0 0 0 1px currentColor;
+      }
+
       .support-unread .support-unread-label {
         display: flex;
         flex-wrap: wrap;
@@ -856,6 +872,22 @@
       .tab-count {
         font-variant-numeric: tabular-nums;
         opacity: 0.75;
+      }
+
+      .chip-accent {
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      .tab[aria-selected="true"] .chip-accent {
+        background: var(--surface);
+        color: var(--accent);
+      }
+
+      /* Feedback that came since the Feedback tab was last opened. */
+      .entry.is-new {
+        border-color: var(--accent);
+        box-shadow: inset 3px 0 0 var(--accent);
       }
 
       .entries {
@@ -1407,6 +1439,7 @@
             </button>
             <button class="tab" type="button" role="tab" id="tab-feedback" aria-controls="feedback-panel" aria-selected="false">
               Feedback <span class="tab-count" id="count-feedback"></span>
+              <span class="chip chip-accent" id="new-feedback" hidden></span>
             </button>
           </div>
         </div>
@@ -2168,6 +2201,7 @@
           $("reports-total").textContent = fmt(countOf(reportStatuses));
           $("safety").replaceChildren(
             attentionBox("Open reports", countOf(reportStatuses.filter((item) => NEEDS_ATTENTION.has(item.key))), "All handled"),
+            feedbackSlot,
             countRows(
               reportStatuses
                 .filter((item) => !NEEDS_ATTENTION.has(item.key))
@@ -2187,6 +2221,90 @@
 
         /* ---- Reports & feedback ---- */
         const reportsState = { reports: [], feedback: [], tab: "reports", filter: "open", loaded: false, sample: false };
+
+        /* New feedback: what came after the newest feedback this browser has
+           shown on the Feedback tab. Feedback has no status on the server, so
+           the mark is kept here; before any, the last 30 days count as new. */
+        const FEEDBACK_SEEN_KEY = "orbiPulseFeedbackSeen";
+        let sampleFeedbackSeen = 0;
+        // While the Feedback tab is open: the mark from before it opened, so
+        // what was new stays marked until the tab is left.
+        let feedbackShownSince = null;
+
+        function feedbackSeen() {
+          if (reportsState.sample) return sampleFeedbackSeen || null;
+          try {
+            const value = Date.parse(localStorage.getItem(FEEDBACK_SEEN_KEY) || "");
+            return Number.isNaN(value) ? null : value;
+          } catch {
+            return null;
+          }
+        }
+
+        function markFeedbackSeen(feedback) {
+          const newest = Math.max(0, ...feedback.map((item) => Date.parse(item.createdAt) || 0));
+          if (newest <= (feedbackSeen() || 0)) return;
+          if (reportsState.sample) {
+            sampleFeedbackSeen = newest;
+            return;
+          }
+          try {
+            localStorage.setItem(FEEDBACK_SEEN_KEY, new Date(newest).toISOString());
+          } catch {
+            /* Storage can be unavailable; it then stays new. */
+          }
+        }
+
+        function isNewFeedback(item, since = feedbackSeen()) {
+          const at = Date.parse(item.createdAt);
+          if (Number.isNaN(at)) return false;
+          return since === null ? at > Date.now() - 30 * 86400000 : at > since;
+        }
+
+        const newFeedbackCount = () => reportsState.feedback.filter((item) => isNewFeedback(item)).length;
+
+        // The Reports card's feedback box; empty until the feedback has loaded.
+        const feedbackSlot = el("div", { class: "panel-stack" });
+
+        function renderFeedbackCard() {
+          if (!reportsState.loaded) {
+            feedbackSlot.replaceChildren();
+            return;
+          }
+          const count = newFeedbackCount();
+          const box = el("a", {
+            class: count > 0 ? "support-unread unread" : "support-unread",
+            href: "#reports",
+            "aria-label": count > 0 ? `${fmt(count)} new feedback. Open the feedback.` : "No new feedback. Open the feedback.",
+          }, [
+            el("div", { class: "support-unread-label" }, [
+              el("span", { text: "New feedback" }),
+              count > 0
+                ? el("span", { class: "chip chip-accent" }, [el("span", { "aria-hidden": "true", text: "●" }), document.createTextNode("Unread")])
+                : el("span", { class: "chip chip-good" }, [el("span", { "aria-hidden": "true", text: "✓" }), document.createTextNode("All read")]),
+            ]),
+            el("div", { class: "kpi-value num", text: fmt(count) }),
+          ]);
+          box.addEventListener("click", () => {
+            reportsState.tab = "feedback";
+          });
+          feedbackSlot.replaceChildren(box);
+        }
+
+        // The feedback for the card, fetched quietly with the numbers.
+        async function refreshFeedback() {
+          if (reportsState.sample) return renderFeedbackCard();
+          try {
+            const result = await callReports({ action: "list" });
+            reportsState.reports = result.reports || [];
+            reportsState.feedback = result.feedback || [];
+            reportsState.loaded = true;
+          } catch {
+            /* The card keeps what it had; a wrong code shows with the numbers. */
+          }
+          if ($("reports-view").hidden) renderFeedbackCard();
+          else renderReports();
+        }
         const stampFormat = new Intl.DateTimeFormat("en-GB", {
           day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit",
         });
@@ -2440,13 +2558,16 @@
           ]);
         }
 
-        function feedbackEntry(item) {
-          return el("li", { class: "entry" }, [
+        function feedbackEntry(item, since) {
+          const fresh = isNewFeedback(item, since);
+          return el("li", { class: fresh ? "entry is-new" : "entry" }, [
             el("div", { class: "entry-top" }, [
-              el("span", {
-                class: "entry-kind",
-                text: ratingOf(item) ? `${"★".repeat(ratingOf(item))}${"☆".repeat(5 - ratingOf(item))}  ${ratingOf(item)}/5` : "Feedback",
-              }),
+              el("span", { class: "entry-kind" }, [
+                document.createTextNode(
+                  ratingOf(item) ? `${"★".repeat(ratingOf(item))}${"☆".repeat(5 - ratingOf(item))}  ${ratingOf(item)}/5` : "Feedback",
+                ),
+                fresh ? el("span", { class: "chip chip-accent", text: "New" }) : null,
+              ]),
               el("time", { class: "entry-date num", datetime: item.createdAt, text: when(item.createdAt) }),
             ]),
             el("p", {
@@ -2520,6 +2641,19 @@
           $("count-open").textContent = fmt(openCount);
           $("count-closed").textContent = fmt(reports.length - openCount);
 
+          // Opening the Feedback tab reads what is new; it stays marked until
+          // the tab is left.
+          const showingFeedback = tab === "feedback" && !$("reports-view").hidden && reportsState.loaded;
+          if (showingFeedback) {
+            if (feedbackShownSince === null) feedbackShownSince = { since: feedbackSeen() };
+            markFeedbackSeen(feedback);
+          } else {
+            feedbackShownSince = null;
+          }
+          const unread = newFeedbackCount();
+          $("new-feedback").hidden = unread === 0;
+          $("new-feedback").textContent = `${fmt(unread)} new`;
+
           $("tab-reports").setAttribute("aria-selected", String(tab === "reports"));
           $("tab-feedback").setAttribute("aria-selected", String(tab === "feedback"));
           $("reports-panel").hidden = tab !== "reports";
@@ -2536,9 +2670,12 @@
             ...(shown.length ? shown.map(reportEntry) : [el("li", { class: "empty", text: emptyReports })]),
           );
           $("feedback-list").replaceChildren(
-            ...(feedback.length ? feedback.map(feedbackEntry) : [el("li", { class: "empty", text: "No feedback yet." })]),
+            ...(feedback.length
+              ? feedback.map((item) => feedbackEntry(item, feedbackShownSince ? feedbackShownSince.since : undefined))
+              : [el("li", { class: "empty", text: "No feedback yet." })]),
           );
           renderScore(feedback, feedback.length >= 300);
+          renderFeedbackCard();
           $("reports-note").textContent = reportsState.sample
             ? "Sample data. Nothing here is real."
             : "Shows the newest 300 reports and 300 feedback entries.";
@@ -2624,6 +2761,9 @@
           if (reports) {
             renderReports();
             loadReports();
+          } else {
+            feedbackShownSince = null;
+            renderFeedbackCard();
           }
           window.scrollTo(0, 0);
         }
@@ -2662,6 +2802,8 @@
             $("app").hidden = false;
             render(data);
             if (firstLoad) showView();
+            // The reports view fetches its own list.
+            if ($("reports-view").hidden) refreshFeedback();
             clearInterval(refreshTimer);
             refreshTimer = setInterval(() => {
               if (document.visibilityState === "visible") load(activeCode);
@@ -2704,6 +2846,7 @@
           reportsState.reports = [];
           reportsState.feedback = [];
           reportsState.loaded = false;
+          renderFeedbackCard();
           forgetCode();
           activeCode = "";
           showGate();
