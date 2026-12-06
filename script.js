@@ -114,7 +114,7 @@ const translations = {
         "Orbi uses as little personal data as possible and avoids ad-driven product choices, advertising tracking, and targeting.<br><br>An ad-free experience with end-to-end encrypted messaging.",
       europeTitle: "European tech",
       europeText:
-        "Choosing Orbi means supporting a small Danish startup building communication tools rooted in European values and privacy standards.",
+        'Choosing Orbi means supporting a small Danish startup building communication tools rooted in European values and privacy standards.<br><br><strong>For full transparency:</strong> our servers are in Frankfurt, Germany, but run on Amazon Web Services infrastructure. Messages and calls in chats are end-to-end encrypted, so neither AWS nor we can read them. We are working on a fully European setup. <a href="privacy/#service-providers">See all our providers</a>.',
       attentionTitle: "Not another attention platform",
       attentionText:
         "Orbi is not built to maximize screen time. No algorithmic feeds, no endless scrolling, and no design patterns made to compete for your attention.",
@@ -303,7 +303,7 @@ const translations = {
         "Orbi bruger så få personlige data som muligt og undgår annoncebaserede produktvalg, annonceringssporing og målretning.<br><br>En reklamefri oplevelse med end-to-end-krypterede beskeder.",
       europeTitle: "Europæisk teknologi",
       europeText:
-        "Når du vælger Orbi, støtter du en lille dansk startup, der bygger kommunikationsværktøjer med afsæt i europæiske værdier og privatlivsstandarder.",
+        'Når du vælger Orbi, støtter du en lille dansk startup, der bygger kommunikationsværktøjer med afsæt i europæiske værdier og privatlivsstandarder.<br><br><strong>For fuld åbenhed:</strong> Vores servere står i Frankfurt, Tyskland, men kører på Amazon Web Services\' infrastruktur. Beskeder og opkald i chats er end-to-end-krypterede, så dem kan hverken AWS eller vi læse. Vi arbejder på en fuldt europæisk løsning. <a href="privacy/#service-providers">Se alle vores leverandører</a>.',
       attentionTitle: "Ikke endnu en opmærksomhedsplatform",
       attentionText:
         "Orbi er ikke bygget til at maksimere skærmtid. Ingen algoritmiske feeds, ingen endeløs scrolling og ingen designgreb, der er skabt til at konkurrere om din opmærksomhed.",
