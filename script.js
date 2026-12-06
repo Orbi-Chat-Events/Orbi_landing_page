@@ -112,9 +112,9 @@ const translations = {
       privateTitle: "Ad-free & private",
       privateText:
         "Orbi uses as little personal data as possible and avoids ad-driven product choices, advertising tracking, and targeting.<br><br>An ad-free experience with end-to-end encrypted messaging.",
-      europeTitle: "Independent European tech",
+      europeTitle: "European tech",
       europeText:
-        "Choosing Orbi means supporting a small Danish startup building communication tools rooted in European values, privacy standards, and digital independence.",
+        "Choosing Orbi means supporting a small Danish startup building communication tools rooted in European values and privacy standards.",
       attentionTitle: "Not another attention platform",
       attentionText:
         "Orbi is not built to maximize screen time. No algorithmic feeds, no endless scrolling, and no design patterns made to compete for your attention.",
@@ -238,7 +238,7 @@ const translations = {
         "Orbi uses a 6-digit backup PIN to help you restore access to your account and encrypted chats on a new device.",
       behindQuestion: "Who is behind Orbi?",
       behindAnswer:
-        'Orbi is built by a small Danish startup. Our core backend is hosted in Frankfurt, Germany. <a href="about/">Read more about the founder</a>.',
+        'Orbi is built by a small Danish startup. Our core backend is hosted in Frankfurt, Germany, by Nhost (Sweden) on Amazon Web Services. <a href="about/">Read more about the founder</a>.',
     },
     footer: {
       terms: "Terms of service",
@@ -301,9 +301,9 @@ const translations = {
       privateTitle: "Reklamefri og privat",
       privateText:
         "Orbi bruger så få personlige data som muligt og undgår annoncebaserede produktvalg, annonceringssporing og målretning.<br><br>En reklamefri oplevelse med end-to-end-krypterede beskeder.",
-      europeTitle: "Uafhængig europæisk teknologi",
+      europeTitle: "Europæisk teknologi",
       europeText:
-        "Når du vælger Orbi, støtter du en lille dansk startup, der bygger kommunikationsværktøjer med afsæt i europæiske værdier, privatlivsstandarder og digital uafhængighed.",
+        "Når du vælger Orbi, støtter du en lille dansk startup, der bygger kommunikationsværktøjer med afsæt i europæiske værdier og privatlivsstandarder.",
       attentionTitle: "Ikke endnu en opmærksomhedsplatform",
       attentionText:
         "Orbi er ikke bygget til at maksimere skærmtid. Ingen algoritmiske feeds, ingen endeløs scrolling og ingen designgreb, der er skabt til at konkurrere om din opmærksomhed.",
@@ -427,7 +427,7 @@ const translations = {
         "Orbi bruger en 6-cifret backup-PIN til at hjælpe dig med at gendanne adgang til din konto og dine krypterede chats på en ny enhed.",
       behindQuestion: "Hvem står bag Orbi?",
       behindAnswer:
-        'Orbi er bygget af en lille dansk startup. Vores centrale backend er hostet i Frankfurt, Tyskland. <a href="about/da/">Læs mere om stifteren</a>.',
+        'Orbi er bygget af en lille dansk startup. Vores centrale backend er hostet i Frankfurt, Tyskland, hos Nhost (Sverige) på Amazon Web Services. <a href="about/da/">Læs mere om stifteren</a>.',
     },
     footer: {
       terms: "Servicevilkår",
