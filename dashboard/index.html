@@ -1344,8 +1344,16 @@
           <p class="panel-note">orbichat.io, counted without cookies. Each visitor once a day.</p>
         </article>
         <article class="panel">
-          <div class="panel-head"><h2>Where visitors come from</h2></div>
-          <p class="panel-note">Visits in the last 30 days</p>
+          <div class="panel-head">
+            <h2 id="website-sources-title">Where visitors come from</h2>
+            <div class="ranges" id="website-source-ranges" role="group" aria-labelledby="website-sources-title">
+              <button class="range" type="button" data-days="1" aria-pressed="false">Today</button>
+              <button class="range" type="button" data-days="7" aria-pressed="false">7 days</button>
+              <button class="range" type="button" data-days="14" aria-pressed="false">14 days</button>
+              <button class="range" type="button" data-days="30" aria-pressed="true">30 days</button>
+            </div>
+          </div>
+          <p class="panel-note" id="website-source-note">Visits in the last 30 days</p>
           <ul class="bars" id="website-sources"></ul>
           <div class="panel-head"><h2>Pages</h2></div>
           <ul class="bars" id="website-pages"></ul>
@@ -1488,7 +1496,6 @@
           "https://kgsysdwkclmquduxxifd.functions.eu-central-1.nhost.run/v1/NEW_dashboard-reports";
         const STORAGE_KEY = "orbiPulseCode";
         const MIN_SUPPORTED_BUILD = 166;
-        const REFRESH_MS = 5 * 60 * 1000;
 
         const $ = (id) => document.getElementById(id);
         const numberFormat = new Intl.NumberFormat("en-GB");
@@ -1547,10 +1554,8 @@
         }
 
         let activeCode = "";
-        let refreshTimer = null;
 
         function showGate(message = "") {
-          clearInterval(refreshTimer);
           $("app").hidden = true;
           $("gate").hidden = false;
           $("gate-error").textContent = message;
@@ -1877,6 +1882,7 @@
             for (const id of ["website-sources", "website-pages", "website-devices"]) barList($(id), []);
             lastWebsite = null;
             $("website-ranges").hidden = true;
+            $("website-source-ranges").hidden = true;
             stats($("website-stats"), []);
             return;
           }
@@ -1886,10 +1892,6 @@
             "visitors",
           );
           $("total-website").textContent = `${fmt(website.visits30d)} visits in 30 days`;
-          barList($("website-sources"), visibleSources(website.sources), {
-            labelFor: (item) => SOURCE_LABELS[item.key] || item.key,
-            fullTitle: "Visitor sources",
-          });
           barList($("website-pages"), website.pages, {
             labelFor: (item) => PAGE_LABELS[item.key] || item.key,
           });
@@ -1897,6 +1899,7 @@
             labelFor: (item) => WEBSITE_DEVICES[item.key] || item.key,
           });
           lastWebsite = website;
+          renderWebsiteSources();
           renderWebsiteApp();
         }
 
@@ -1945,6 +1948,51 @@
             ["Opened Orbi Web", fmt(clicks.orbi_web || 0)],
             ["Visits that tapped a store", visits > 0 ? `${pct(storeTaps, visits)}%` : "–"],
           ]);
+        }
+
+        // "Where visitors come from" has its own span, also kept on this device.
+        const SOURCE_RANGE_KEY = "orbi-pulse-website-source-range";
+        const SOURCE_RANGE_NOTES = {
+          1: "Visits today",
+          7: "Visits in the last 7 days",
+          14: "Visits in the last 14 days",
+          30: "Visits in the last 30 days",
+        };
+        let sourceRange = (() => {
+          try {
+            const saved = Number(localStorage.getItem(SOURCE_RANGE_KEY));
+            return SOURCE_RANGE_NOTES[saved] ? saved : 30;
+          } catch {
+            return 30;
+          }
+        })();
+
+        function renderWebsiteSources() {
+          const website = lastWebsite;
+          if (!website) return;
+          // Metrics from before the backend ranked sources per span only have
+          // the 30-day list: show that and hide the picker.
+          const bySpan = website.sourcesByDays;
+          const range = bySpan ? sourceRange : 30;
+          $("website-source-ranges").hidden = !bySpan;
+          for (const button of $("website-source-ranges").querySelectorAll(".range")) {
+            button.setAttribute("aria-pressed", String(Number(button.dataset.days) === range));
+          }
+          $("website-source-note").textContent = SOURCE_RANGE_NOTES[range];
+          barList($("website-sources"), visibleSources(bySpan ? bySpan[range] : website.sources), {
+            labelFor: (item) => SOURCE_LABELS[item.key] || item.key,
+            fullTitle: "Visitor sources",
+          });
+        }
+
+        for (const button of document.querySelectorAll("#website-source-ranges .range")) {
+          button.addEventListener("click", () => {
+            sourceRange = Number(button.dataset.days);
+            try {
+              localStorage.setItem(SOURCE_RANGE_KEY, String(sourceRange));
+            } catch {}
+            renderWebsiteSources();
+          });
         }
 
         for (const button of document.querySelectorAll("#website-ranges .range")) {
@@ -2804,10 +2852,6 @@
             if (firstLoad) showView();
             // The reports view fetches its own list.
             if ($("reports-view").hidden) refreshFeedback();
-            clearInterval(refreshTimer);
-            refreshTimer = setInterval(() => {
-              if (document.visibilityState === "visible") load(activeCode);
-            }, REFRESH_MS);
             return true;
           } catch (error) {
             if (error.kind === "code") {
@@ -2905,6 +2949,12 @@
               daily: daily.map((day, index) => ({ date: day.date, visitors: Math.round(45 + 30 * Math.sin(index / 2.5) + index), views: Math.round(110 + 60 * Math.sin(index / 2.5)), clicks: { app_store: Math.round(10 + 6 * Math.sin(index / 3)), google_play: Math.round(5 + 3 * Math.cos(index / 2)), orbi_web: index % 2 } })),
               visits30d: 1920, visits7d: 498, views30d: 4310,
               sources: [{ key: "direct", count: 690 }, { key: "google", count: 610 }, { key: "instagram", count: 280 }, { key: "linkedin", count: 150 }, { key: "facebook", count: 90 }, { key: "Other", count: 100, items: [{ key: "ig", count: 38 }, { key: "fb", count: 22 }, { key: "reddit", count: 17 }, { key: "duckduckgo", count: 12 }, { key: "bing", count: 7 }, { key: "orbi web", count: 4 }] }],
+              sourcesByDays: {
+                1: [{ key: "direct", count: 31 }, { key: "instagram", count: 14 }, { key: "google", count: 9 }],
+                7: [{ key: "direct", count: 180 }, { key: "google", count: 150 }, { key: "instagram", count: 95 }, { key: "linkedin", count: 40 }],
+                14: [{ key: "direct", count: 350 }, { key: "google", count: 310 }, { key: "instagram", count: 160 }, { key: "linkedin", count: 80 }, { key: "facebook", count: 45 }],
+                30: [{ key: "direct", count: 690 }, { key: "google", count: 610 }, { key: "instagram", count: 280 }, { key: "linkedin", count: 150 }, { key: "facebook", count: 90 }, { key: "Other", count: 100, items: [{ key: "ig", count: 38 }, { key: "fb", count: 22 }, { key: "reddit", count: 17 }, { key: "duckduckgo", count: 12 }, { key: "bing", count: 7 }, { key: "orbi web", count: 4 }] }],
+              },
               pages: [{ key: "/", count: 1700 }, { key: "/about/", count: 240 }, { key: "/support/", count: 120 }, { key: "/privacy/", count: 80 }, { key: "/about/da/", count: 40 }],
               devices: [{ key: "ios", count: 980 }, { key: "desktop", count: 560 }, { key: "android", count: 380 }],
               countries: [{ key: "DK", count: 1610 }, { key: "SE", count: 90 }, { key: "Other", count: 220 }],
