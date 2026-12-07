@@ -226,7 +226,7 @@ const translations = {
         "Yes. Orbi does not sell personal data, personally identifiable information, or access to individual profiles. We do not use your personal data for advertising or targeting.",
       encryptionQuestion: "Does Orbi use end-to-end encryption?",
       encryptionAnswer:
-        'Yes. Messages and calls in Orbi chats are end-to-end encrypted, including photos, videos, voice messages, and files. <a href="privacy/#service-providers">Read more in our privacy policy</a>.',
+        'Yes. Your messages and calls in Orbi are end-to-end encrypted. That includes photos, videos, voice messages and files you share in the chat. <a href="privacy/#service-providers">Read more in our privacy policy</a>.',
       eventsQuestion: "How do events work in Orbi?",
       eventsAnswer:
         "Events give plans their own place outside messy chat threads. You can create an event, invite friends, add details like time and location, track who is going, and keep event updates easy to find.",
@@ -415,7 +415,7 @@ const translations = {
         "Ja. Orbi sælger ikke persondata, personhenførbare oplysninger eller adgang til individuelle profiler. Vi bruger ikke dine persondata til annoncering eller målretning.",
       encryptionQuestion: "Bruger Orbi end-to-end-kryptering?",
       encryptionAnswer:
-        'Ja. Beskeder og opkald i Orbi-chats er end-to-end-krypterede, også billeder, videoer, talebeskeder og filer. <a href="privacy/#service-providers">Læs mere i vores privatlivspolitik</a>.',
+        'Ja. Dine beskeder og opkald i Orbi er end-to-end-krypterede. Det gælder også billeder, videoer, talebeskeder og filer, du deler i chatten. <a href="privacy/#service-providers">Læs mere i vores privatlivspolitik</a>.',
       eventsQuestion: "Hvordan fungerer events i Orbi?",
       eventsAnswer:
         "Events giver planer deres eget sted uden for rodede chattråde. Du kan oprette et event, invitere venner, tilføje detaljer som tid og sted, følge med i hvem der kommer og holde eventopdateringer nemme at finde.",
