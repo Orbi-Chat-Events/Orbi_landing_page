@@ -232,7 +232,7 @@ const translations = {
         "Events give plans their own place outside messy chat threads. You can create an event, invite friends, add details like time and location, track who is going, and keep event updates easy to find.",
       invitesQuestion: "Can I invite people who are not on Orbi yet?",
       invitesAnswer:
-        "Yes. You can invite people to events by SMS, even if they are not on Orbi yet. This makes it easier to plan with everyone, not only people already using the app.",
+        "Yes. You can invite people to events by SMS, or share a QR code for a group or an open event. Without Orbi, the code leads to a page where they can get the app.",
       accessQuestion: "What happens if I lose access to my account?",
       accessAnswer:
         "Orbi uses a 6-digit backup PIN to help you restore access to your account and encrypted chats on a new device.",
@@ -421,7 +421,7 @@ const translations = {
         "Events giver planer deres eget sted uden for rodede chattråde. Du kan oprette et event, invitere venner, tilføje detaljer som tid og sted, følge med i hvem der kommer og holde eventopdateringer nemme at finde.",
       invitesQuestion: "Kan jeg invitere personer, der endnu ikke bruger Orbi?",
       invitesAnswer:
-        "Ja. Du kan invitere personer til events via sms, selv hvis de ikke bruger Orbi endnu. Det gør det lettere at planlægge med alle, ikke kun personer, der allerede bruger appen.",
+        "Ja. Du kan invitere til events via sms eller dele en QR-kode til en gruppe eller et åbent event. Uden Orbi fører koden til en side, hvor man kan hente appen.",
       accessQuestion: "Hvad sker der, hvis jeg mister adgang til min konto?",
       accessAnswer:
         "Orbi bruger en 6-cifret backup-PIN til at hjælpe dig med at gendanne adgang til din konto og dine krypterede chats på en ny enhed.",
