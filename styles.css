@@ -1837,13 +1837,6 @@ html:not([lang="da"]) .hero-marquee[data-marquee-lang="da"] {
   text-underline-offset: 0.18em;
 }
 
-.principle-card p a {
-  color: inherit;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 0.18em;
-}
-
 .contact-grid {
   display: grid;
   grid-template-columns: 1fr minmax(18rem, 24rem);
