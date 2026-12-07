@@ -114,7 +114,7 @@ const translations = {
         "Orbi uses as little personal data as possible and avoids ad-driven product choices, advertising tracking, and targeting.<br><br>An ad-free experience with end-to-end encrypted messaging.",
       europeTitle: "European tech",
       europeText:
-        'Choosing Orbi means supporting a small Danish startup building communication tools rooted in European values and privacy standards.<br><br>For full transparency: our servers are in Frankfurt, Germany, with Nhost (Sweden), but run on AWS infrastructure. We are working on a fully European setup.',
+        'Choosing Orbi means supporting a small Danish startup building communication tools rooted in European values and privacy standards.<br><br>Our servers are in Frankfurt with the Swedish company Nhost and run on AWS. We are working on a fully European setup.',
       attentionTitle: "Not another attention platform",
       attentionText:
         "Orbi is not built to maximize screen time. No algorithmic feeds, no endless scrolling, and no design patterns made to compete for your attention.",
@@ -303,7 +303,7 @@ const translations = {
         "Orbi bruger så få personlige data som muligt og undgår annoncebaserede produktvalg, annonceringssporing og målretning.<br><br>En reklamefri oplevelse med end-to-end-krypterede beskeder.",
       europeTitle: "Europæisk teknologi",
       europeText:
-        'Når du vælger Orbi, støtter du en lille dansk startup, der bygger kommunikationsværktøjer med afsæt i europæiske værdier og privatlivsstandarder.<br><br>For fuld åbenhed: Vores servere står i Frankfurt, Tyskland, hos Nhost (Sverige), men kører på AWS\' infrastruktur. Vi arbejder på en fuldt europæisk løsning.',
+        'Når du vælger Orbi, støtter du en lille dansk startup, der bygger kommunikationsværktøjer med afsæt i europæiske værdier og privatlivsstandarder.<br><br>Vores servere står i Frankfurt hos svenske Nhost og kører på AWS. Vi arbejder på en fuldt europæisk løsning.',
       attentionTitle: "Ikke endnu en opmærksomhedsplatform",
       attentionText:
         "Orbi er ikke bygget til at maksimere skærmtid. Ingen algoritmiske feeds, ingen endeløs scrolling og ingen designgreb, der er skabt til at konkurrere om din opmærksomhed.",
