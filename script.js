@@ -476,17 +476,19 @@ function setMetaContent(selector, content) {
 }
 
 // The accented words in the hero text share one gradient, in the colours of
-// the headline's "med Orbi", stretched across the whole width of the text:
-// each word shows the colours of the place it sits, orange on the left and
-// blue only near the right edge. Measured from the short "med Orbi" line
-// instead, everything right of it would turn blue.
+// the headline's "med Orbi": each word shows the colours of the place it
+// sits, orange on the left, then purple, and blue from three quarters of the
+// text's width. Across the full width the words were almost never blue;
+// across only the short "med Orbi" line they were mostly blue.
+const HERO_GRADIENT_SPAN = 0.75;
+
 function syncHeroGradient() {
   const text = document.querySelector(".hero-copy .hero-text");
   if (!text) return;
   const frame = text.getBoundingClientRect();
   document.querySelectorAll(".hero-copy .hero-accent").forEach((word) => {
     const offset = frame.left - word.getBoundingClientRect().left;
-    word.style.backgroundSize = `${frame.width}px 100%`;
+    word.style.backgroundSize = `${frame.width * HERO_GRADIENT_SPAN}px 100%`;
     word.style.backgroundPosition = `${offset}px 0`;
   });
 }
