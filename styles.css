@@ -546,7 +546,7 @@ a {
   line-height: 1.08;
 }
 
-/* The headline's last word, on its own line in the Orbi logo's colours. The
+/* The headline's last words, on their own line in the Orbi logo's colours. The
    padding keeps the gradient under descenders (the g), which the tight line
    height would otherwise cut off. */
 .hero h1 .hero-gradient {
