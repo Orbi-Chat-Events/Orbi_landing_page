@@ -239,6 +239,9 @@ const translations = {
       behindQuestion: "Who is behind Orbi?",
       behindAnswer:
         'Orbi is built by a small Danish startup. Our core backend is hosted in Frankfurt, Germany, by Nhost (Sweden) on AWS. <a href="about/">Read more about the founder</a>.',
+      usTechQuestion: "Does Orbi use American tech?",
+      usTechAnswer:
+        'Yes, some. It is hard to build a fully European chat app that can compete with the big players and work just as well without American services. As Orbi grows and has more resources, we will move to European alternatives wherever we can. <a href="privacy/#service-providers">See our providers</a>.',
     },
     footer: {
       terms: "Terms of service",
@@ -428,6 +431,9 @@ const translations = {
       behindQuestion: "Hvem står bag Orbi?",
       behindAnswer:
         'Orbi er bygget af en lille dansk startup. Vores centrale backend er hostet i Frankfurt, Tyskland, hos Nhost (Sverige) på AWS. <a href="about/da/">Læs mere om stifteren</a>.',
+      usTechQuestion: "Bruger Orbi amerikansk teknologi?",
+      usTechAnswer:
+        'Ja, noget. Det er svært at bygge en helt europæisk chatapp, der kan måle sig med de store spillere og fungere lige så godt uden amerikanske tjenester. Efterhånden som Orbi vokser og får flere ressourcer, skifter vi til europæiske alternativer, hvor vi kan. <a href="privacy/#service-providers">Se vores udbydere</a>.',
     },
     footer: {
       terms: "Servicevilkår",
