@@ -93,7 +93,7 @@ const translations = {
     hero: {
       title: 'Replace Messenger <span class="hero-gradient">with Orbi</span>',
       text:
-        'A calmer, <span class="hero-accent">European alternative</span> to Messenger, WhatsApp and Telegram – you get the familiar <span class="hero-accent">chat experience</span>, but also the <span class="hero-accent">practical parts</span> of social media, like <span class="hero-accent">events</span> and <span class="hero-accent">birthdays</span> – with more on the way.',
+        'A calmer, <span class="hero-accent">Danish alternative</span> to Messenger, WhatsApp and similar apps – you get the familiar <span class="hero-accent">chat experience</span>, but also the <span class="hero-accent">practical parts</span> of social media, like <span class="hero-accent">events</span> and <span class="hero-accent">birthdays</span> – with more on the way.',
       pointsLabel: "All the practical stuff",
       pointFeeds: "No feeds",
       pointAds: "No ads",
@@ -282,7 +282,7 @@ const translations = {
     hero: {
       title: 'Erstat Messenger <span class="hero-gradient">med Orbi</span>',
       text:
-        'Et roligere, <span class="hero-accent">dansk alternativ</span> til Messenger, WhatsApp og Telegram – du får den velkendte <span class="hero-accent">chatoplevelse</span>, men også de <span class="hero-accent">praktiske dele</span> fra sociale medier, som <span class="hero-accent">events</span> og <span class="hero-accent">fødselsdage</span> – med mere på vej.',
+        'Et roligere, <span class="hero-accent">dansk alternativ</span> til Messenger, WhatsApp og lignende – du får den velkendte <span class="hero-accent">chatoplevelse</span>, men også de <span class="hero-accent">praktiske dele</span> fra sociale medier, som <span class="hero-accent">events</span> og <span class="hero-accent">fødselsdage</span> – med mere på vej.',
       pointsLabel: "Alt det praktiske",
       pointFeeds: "Uden feeds",
       pointAds: "Uden reklamer",
